@@ -44,7 +44,10 @@
             lblPrecNadpis = new System.Windows.Forms.Label();
             lblPrecText = new System.Windows.Forms.Label();
             calNepritomnost = new System.Windows.Forms.MonthCalendar();
-            lblOznacene = new System.Windows.Forms.Label();
+            lblNepOd = new System.Windows.Forms.Label();
+            dtpNepOd = new System.Windows.Forms.DateTimePicker();
+            lblNepDo = new System.Windows.Forms.Label();
+            dtpNepDo = new System.Windows.Forms.DateTimePicker();
             lblZapisane = new System.Windows.Forms.Label();
             btnPridatNepritomnost = new System.Windows.Forms.Button();
             lstNepritomnosti = new System.Windows.Forms.ListBox();
@@ -195,7 +198,10 @@
             pnlKrok1.Controls.Add(lblPrecNadpis);
             pnlKrok1.Controls.Add(lblPrecText);
             pnlKrok1.Controls.Add(calNepritomnost);
-            pnlKrok1.Controls.Add(lblOznacene);
+            pnlKrok1.Controls.Add(lblNepOd);
+            pnlKrok1.Controls.Add(dtpNepOd);
+            pnlKrok1.Controls.Add(lblNepDo);
+            pnlKrok1.Controls.Add(dtpNepDo);
             pnlKrok1.Controls.Add(lblZapisane);
             pnlKrok1.Controls.Add(btnPridatNepritomnost);
             pnlKrok1.Controls.Add(lstNepritomnosti);
@@ -293,13 +299,13 @@
             lblPrecText.Location = new System.Drawing.Point(410, 98);
             lblPrecText.Name = "lblPrecText";
             lblPrecText.Size = new System.Drawing.Size(540, 44);
-            lblPrecText.Text = "Dovolenka, choroba… V tie dni nič nedostane. Klikni na prvý deň a so Shiftom na posledný.";
+            lblPrecText.Text = "Dovolenka, choroba… V tie dni nič nedostane. Označ dni v kalendári alebo vyplň Od a Do.";
             //
             // calNepritomnost – kalendár, v ktorom sa označí obdobie
             //
             calNepritomnost.Font = new System.Drawing.Font("Segoe UI", 12F);
             calNepritomnost.Location = new System.Drawing.Point(410, 146);
-            calNepritomnost.MaxSelectionCount = 62;
+            calNepritomnost.MaxSelectionCount = 366;
             calNepritomnost.ShowToday = false;
             calNepritomnost.ShowTodayCircle = false;
             calNepritomnost.TitleBackColor = System.Drawing.Color.FromArgb(37, 99, 235);
@@ -307,14 +313,28 @@
             calNepritomnost.TrailingForeColor = System.Drawing.Color.FromArgb(209, 213, 219);
             calNepritomnost.DateChanged += calNepritomnost_DateChanged;
             //
-            // lblOznacene – slovom, ktoré dni sú v kalendári práve označené
+            // lblNepOd, dtpNepOd, lblNepDo, dtpNepDo – obdobie sa dá aj napísať (Od – Do), je prepojené s kalendárom
             //
-            lblOznacene.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            lblOznacene.ForeColor = System.Drawing.Color.FromArgb(37, 99, 235);
-            lblOznacene.Location = new System.Drawing.Point(410, 374);
-            lblOznacene.Name = "lblOznacene";
-            lblOznacene.Size = new System.Drawing.Size(320, 22);
-            lblOznacene.Text = "Označené: 18. 12. 2026 (1 deň)";
+            lblNepOd.AutoSize = true;
+            lblNepOd.Location = new System.Drawing.Point(410, 378);
+            lblNepOd.Name = "lblNepOd";
+            lblNepOd.Text = "Od:";
+            dtpNepOd.Format = System.Windows.Forms.DateTimePickerFormat.Short;
+            dtpNepOd.Location = new System.Drawing.Point(442, 374);
+            dtpNepOd.Name = "dtpNepOd";
+            dtpNepOd.Size = new System.Drawing.Size(120, 25);
+            dtpNepOd.TabIndex = 6;
+            dtpNepOd.ValueChanged += dtpNepritomnost_ValueChanged;
+            lblNepDo.AutoSize = true;
+            lblNepDo.Location = new System.Drawing.Point(576, 378);
+            lblNepDo.Name = "lblNepDo";
+            lblNepDo.Text = "Do:";
+            dtpNepDo.Format = System.Windows.Forms.DateTimePickerFormat.Short;
+            dtpNepDo.Location = new System.Drawing.Point(608, 374);
+            dtpNepDo.Name = "dtpNepDo";
+            dtpNepDo.Size = new System.Drawing.Size(120, 25);
+            dtpNepDo.TabIndex = 7;
+            dtpNepDo.ValueChanged += dtpNepritomnost_ValueChanged;
             //
             // lblZapisane
             //
@@ -751,7 +771,10 @@
         private System.Windows.Forms.Label lblPrecNadpis;
         private System.Windows.Forms.Label lblPrecText;
         private System.Windows.Forms.MonthCalendar calNepritomnost;
-        private System.Windows.Forms.Label lblOznacene;
+        private System.Windows.Forms.Label lblNepOd;
+        private System.Windows.Forms.DateTimePicker dtpNepOd;
+        private System.Windows.Forms.Label lblNepDo;
+        private System.Windows.Forms.DateTimePicker dtpNepDo;
         private System.Windows.Forms.Label lblZapisane;
         private System.Windows.Forms.Button btnPridatNepritomnost;
         private System.Windows.Forms.ListBox lstNepritomnosti;

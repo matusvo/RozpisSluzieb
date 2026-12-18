@@ -390,16 +390,38 @@ namespace RozpisSluzieb
             calNepritomnost_DateChanged(null, null);
         }
 
-        // Pod kalendárom slovom napíšeme, ktoré dni sú práve označené.
+        // Kalendár a polia Od – Do sú prepojené. Táto premenná zabráni tomu, aby sa
+        // pri zmene jedného a následnej zmene druhého volali navzájom donekonečna.
+        private bool synchronizujem;
+
+        // Označenie v kalendári -> prepíšeme polia Od a Do.
         private void calNepritomnost_DateChanged(object sender, DateRangeEventArgs e)
         {
-            DateTime od = calNepritomnost.SelectionStart.Date;
-            DateTime @do = calNepritomnost.SelectionEnd.Date;
-            int dni = (@do - od).Days + 1;
-            string slovo = dni == 1 ? "deň" : dni < 5 ? "dni" : "dní";
-            lblOznacene.Text = od == @do
-                ? $"Označené: {od:d. M. yyyy} (1 deň)"
-                : $"Označené: {od:d. M.} – {@do:d. M. yyyy} ({dni} {slovo})";
+            if (synchronizujem) return;
+            synchronizujem = true;
+            dtpNepOd.Value = calNepritomnost.SelectionStart.Date;
+            dtpNepDo.Value = calNepritomnost.SelectionEnd.Date;
+            errChyba.SetError(dtpNepDo, "");
+            synchronizujem = false;
+        }
+
+        // Zmena v poli Od alebo Do -> označíme tie dni v kalendári.
+        private void dtpNepritomnost_ValueChanged(object sender, EventArgs e)
+        {
+            if (synchronizujem) return;
+            DateTime od = dtpNepOd.Value.Date;
+            DateTime @do = dtpNepDo.Value.Date;
+            if (@do < od)
+            {
+                errChyba.SetError(dtpNepDo, "Koniec nemôže byť skôr ako začiatok.");
+                return;
+            }
+            errChyba.SetError(dtpNepDo, "");
+            synchronizujem = true;
+            calNepritomnost.SetSelectionRange(od, @do);
+            calNepritomnost.SetDate(od); // kalendár ukáže mesiac, kde obdobie začína
+            calNepritomnost.SetSelectionRange(od, @do);
+            synchronizujem = false;
         }
 
         private void btnFarba_Click(object sender, EventArgs e)
@@ -443,8 +465,19 @@ namespace RozpisSluzieb
                 return;
             }
 
-            DateTime od = calNepritomnost.SelectionStart.Date;
-            DateTime @do = calNepritomnost.SelectionEnd.Date;
+            // Berieme polia Od a Do (kalendár ich vypĺňa sám, takže platí oboje).
+            DateTime od = dtpNepOd.Value.Date;
+            DateTime @do = dtpNepDo.Value.Date;
+            if (@do < od)
+            {
+                errChyba.SetError(dtpNepDo, "Koniec nemôže byť skôr ako začiatok.");
+                return;
+            }
+            if ((@do - od).Days >= 366)
+            {
+                errChyba.SetError(dtpNepDo, "Najviac jeden rok naraz.");
+                return;
+            }
 
             // Nové obdobie sa nesmie prekrývať s už zapísaným (inak by sa dni rátali dvakrát).
             Nepritomnost prekryv = osoba.Nepritomnosti.FirstOrDefault(n => od <= n.Do.Date && @do >= n.Od.Date);

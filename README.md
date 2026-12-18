@@ -22,7 +22,7 @@ rozpis sa rozpadne. Aplikácia:
 Appka je sprievodca v 3 krokoch. V tmavom bočnom paneli vľavo sú kroky **Ľudia**, **Práce** a **Rozpis** (s počtom ľudí a prác), na krok sa dá kliknúť. Dole v paneli je hlavné tlačidlo **Ďalej** (v kroku 3 **Tlačiť**).
 
 1. **Ľudia** – napíš meno a stlač Enter (každý dostane farbu). Ak bude niekto chýbať,
-   klikni na jeho meno, v kalendári označ dni a klikni na „Označené dni bude … preč“.
+   klikni na jeho meno, označ dni v kalendári (alebo vyplň Od a Do) a klikni na „Označené dni bude … preč“.
 2. **Práce** – napíš prácu, posuvníkom nastav, aká je ťažká, zaškrtni dni a pridaj ju.
 3. **Rozpis** – rozpis sa vytvorí sám ako týždenný kalendár (šípkami ◀ ▶ sa prepínajú týždne).
    Dole sú body každého (krúžok s iniciálou, pruh a počet bodov). Tlačidlo **Tlačiť** otvorí náhľad tlače.
@@ -70,7 +70,7 @@ Projekt je **Windows Forms App (.NET Framework 4.8)**, C# 7.3, bez ďalších ba
 | `TrackBar` | Posuvník náročnosti práce 1–5 bodov, vedľa slovom („ľahká“, „ťažká“…) |
 | `CheckedListBox` | Dni v týždni v jednom riadku (`MultiColumn`), kedy sa práca robí |
 | `DataGridView` | Zoznam pridaných prác (body ako ●●○○○ a dni) |
-| `DateTimePicker` | Prvý deň rozpisu |
+| `DateTimePicker` | Prvý deň rozpisu a polia Od – Do pri neprítomnosti (prepojené s kalendárom) |
 | `NumericUpDown` | Na koľko týždňov je rozpis (1–12) |
 | `Panel` + `Graphics` | Týždenný kalendár s farebnými rámčekmi a body každého (kreslené v udalosti `Paint`) |
 | `ColorDialog` | Výber farby osoby |
@@ -90,6 +90,7 @@ Komponenty, ktoré sme na hodinách nepreberali: *(doplniť, napr. `MonthCalenda
 - Náročnosť (posuvník) a počet týždňov sa nedajú zadať mimo rozsahu.
 - Na ďalší krok sa nedá ísť bez aspoň 2 ľudí, resp. bez aspoň 1 práce – appka povie prečo.
 - Kto napíše meno alebo prácu a zabudne kliknúť Pridať, Ďalej ju pridá za neho (alebo ukáže, čo chýba).
+- Pri neprítomnosti nesmie byť Do skôr ako Od a obdobie môže mať najviac rok.
 - Neprítomnosť sa nedá pridať bez vybranej osoby ani tak, aby sa prekrývala s už zapísanou.
 - Ak v niektorý deň nie je k dispozícii nikto, práca je v rozpise červená („nikto nie je“) a appka na to upozorní.
 - Po zmene ľudí, prác alebo neprítomností sa rozpis vytvorí nanovo, aby neplatil starý.
