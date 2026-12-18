@@ -2,10 +2,12 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.Drawing.Printing;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows.Forms;
 
 namespace RozpisSluzieb
@@ -106,6 +108,7 @@ namespace RozpisSluzieb
             NastavVzhladKroku(lblKrok3, 3, "Rozpis");
 
             btnDalej.Text = krok == 3 ? "Tlačiť" : "Ďalej →";
+            btnUlozit.Visible = krok == 3; // uložiť sa dá len hotový rozpis
 
             if (krok == 1) cmbMeno.Focus();
             if (krok == 2) cmbUloha.Focus();
@@ -970,6 +973,91 @@ namespace RozpisSluzieb
                         TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
                 }
             }
+        }
+
+        // ===============================================================
+        // Uloženie rozpisu do súboru – obrázok (PNG) alebo tabuľka pre Excel (CSV)
+        // ===============================================================
+
+        private void btnUlozit_Click(object sender, EventArgs e)
+        {
+            if (rozpis == null) return;
+            dlgUlozit.FileName = $"rozpis-sluzieb-{data.RozpisOd.Value:yyyy-MM-dd}";
+            if (dlgUlozit.ShowDialog(this) != DialogResult.OK) return;
+
+            try
+            {
+                // Podľa prípony súboru vyberieme, ako uložiť.
+                if (Path.GetExtension(dlgUlozit.FileName).Equals(".csv", StringComparison.OrdinalIgnoreCase))
+                {
+                    UlozTabulku(dlgUlozit.FileName);
+                }
+                else
+                {
+                    UlozObrazok(dlgUlozit.FileName);
+                }
+                MessageBox.Show($"Rozpis je uložený:\n{dlgUlozit.FileName}", "Uložené",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is System.Runtime.InteropServices.ExternalException)
+            {
+                // Napr. súbor je otvorený v inom programe alebo do priečinka sa nedá zapisovať.
+                MessageBox.Show($"Rozpis sa nepodarilo uložiť:\n{ex.Message}", "Chyba pri ukladaní",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // Obrázok: všetky týždne pod sebou, každý nakreslený rovnako ako na obrazovke.
+        private void UlozObrazok(string cesta)
+        {
+            const int sirka = 1400, vyskaNadpisu = 50, vyskaTyzdna = 420, medzera = 30;
+            int vyska = data.RozpisTyzdne * (vyskaNadpisu + vyskaTyzdna + medzera) + medzera;
+
+            using (var obrazok = new Bitmap(sirka, vyska))
+            using (Graphics g = Graphics.FromImage(obrazok))
+            using (var nadpis = new Font("Segoe UI", 16, FontStyle.Bold))
+            {
+                g.Clear(Color.White);
+                g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+                int y = medzera;
+                for (int t = 0; t < data.RozpisTyzdne; t++)
+                {
+                    DateTime zaciatok = data.RozpisOd.Value.AddDays(t * 7);
+                    Pis(g, $"Rozpis služieb  {zaciatok:d. M.} – {zaciatok.AddDays(6):d. M. yyyy}", nadpis,
+                        new RectangleF(30, y, sirka - 60, vyskaNadpisu), TmavyText, StringAlignment.Near, StringAlignment.Center);
+                    KresliTyzden(g, new Rectangle(30, y + vyskaNadpisu, sirka - 60, vyskaTyzdna), zaciatok);
+                    y += vyskaNadpisu + vyskaTyzdna + medzera;
+                }
+                obrazok.Save(cesta, ImageFormat.Png);
+            }
+        }
+
+        // Tabuľka: jeden riadok = jedna služba (dátum, deň, práca, kto).
+        // Bodkočiarka ako oddeľovač a UTF-8 so značkou BOM, aby slovenský Excel správne ukázal stĺpce aj diakritiku.
+        private void UlozTabulku(string cesta)
+        {
+            var text = new StringBuilder();
+            text.AppendLine("Dátum;Deň;Práca;Body;Kto");
+            foreach (Pridelenie p in rozpis.Pridelenia.OrderBy(x => x.Datum).ThenBy(x => data.Ulohy.IndexOf(x.Uloha)))
+            {
+                text.AppendLine(string.Join(";",
+                    p.Datum.ToString("d. M. yyyy"),
+                    Dni.Nazvy[Dni.Index(p.Datum)],
+                    BunkaCsv(p.Uloha.Nazov),
+                    p.Uloha.Narocnost,
+                    BunkaCsv(p.Osoba == null ? "nikto nie je" : p.Osoba.Meno)));
+            }
+            File.WriteAllText(cesta, text.ToString(), new UTF8Encoding(true));
+        }
+
+        // Ak text obsahuje bodkočiarku alebo úvodzovky, dáme ho do úvodzoviek (pravidlo formátu CSV).
+        private static string BunkaCsv(string text)
+        {
+            if (text.Contains(";") || text.Contains("\""))
+            {
+                return "\"" + text.Replace("\"", "\"\"") + "\"";
+            }
+            return text;
         }
 
         // ===============================================================

@@ -25,7 +25,7 @@ Appka je sprievodca v 3 krokoch. V tmavom bočnom paneli vľavo sú kroky **Ľud
    klikni na jeho meno, označ dni v kalendári (alebo vyplň Od a Do) a klikni na „Označené dni bude … preč“.
 2. **Práce** – napíš prácu, posuvníkom nastav, aká je ťažká, zaškrtni dni a pridaj ju.
 3. **Rozpis** – rozpis sa vytvorí sám ako týždenný kalendár (šípkami ◀ ▶ sa prepínajú týždne).
-   Dole sú body každého (krúžok s iniciálou, pruh a počet bodov). Tlačidlo **Tlačiť** otvorí náhľad tlače.
+   Dole sú body každého (krúžok s iniciálou, pruh a počet bodov). Tlačidlo **Tlačiť** otvorí náhľad tlače, tlačidlo **Uložiť…** uloží rozpis ako obrázok (PNG, všetky týždne pod sebou) alebo tabuľku pre Excel (CSV).
 
 Kto už má ľudí aj práce, po spustení appky ide rovno na krok 3.
 
@@ -75,6 +75,7 @@ Projekt je **Windows Forms App (.NET Framework 4.8)**, C# 7.3, bez ďalších ba
 | `Panel` + `Graphics` | Týždenný kalendár s farebnými rámčekmi a body každého (kreslené v udalosti `Paint`) |
 | `ColorDialog` | Výber farby osoby |
 | `PrintDocument` | Kreslenie rozpisu na papier – každý týždeň na jednu stranu |
+| `SaveFileDialog` | Výber, kam a ako uložiť rozpis (PNG alebo CSV) |
 | `PrintPreviewDialog` | Náhľad pred tlačou s tlačidlom na tlačiareň |
 | `ErrorProvider` | Červený výkričník pri zle vyplnenom poli s vysvetlením |
 | `ToolTip` | Nápoveda po podržaní myši |

@@ -32,6 +32,8 @@
             lblKrok2 = new System.Windows.Forms.Label();
             lblKrok3 = new System.Windows.Forms.Label();
             btnDalej = new System.Windows.Forms.Button();
+            btnUlozit = new System.Windows.Forms.Button();
+            dlgUlozit = new System.Windows.Forms.SaveFileDialog();
             pnlObsah = new System.Windows.Forms.Panel();
             pnlKrok1 = new System.Windows.Forms.Panel();
             lblKrok1Nadpis = new System.Windows.Forms.Label();
@@ -106,6 +108,7 @@
             pnlBocny.Controls.Add(lblKrok1);
             pnlBocny.Controls.Add(lblKrok2);
             pnlBocny.Controls.Add(lblKrok3);
+            pnlBocny.Controls.Add(btnUlozit);
             pnlBocny.Controls.Add(btnDalej);
             pnlBocny.Dock = System.Windows.Forms.DockStyle.Left;
             pnlBocny.Name = "pnlBocny";
@@ -173,6 +176,32 @@
             btnDalej.Text = "Ďalej →";
             btnDalej.UseVisualStyleBackColor = false;
             btnDalej.Click += btnDalej_Click;
+            //
+            // btnUlozit – uloží hotový rozpis do súboru (len v kroku 3)
+            //
+            btnUlozit.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+            btnUlozit.BackColor = System.Drawing.Color.FromArgb(31, 41, 55);
+            btnUlozit.Cursor = System.Windows.Forms.Cursors.Hand;
+            btnUlozit.FlatAppearance.BorderSize = 0;
+            btnUlozit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            btnUlozit.Font = new System.Drawing.Font("Segoe UI", 11F);
+            btnUlozit.ForeColor = System.Drawing.Color.White;
+            btnUlozit.Location = new System.Drawing.Point(16, 482);
+            btnUlozit.Name = "btnUlozit";
+            btnUlozit.Size = new System.Drawing.Size(188, 44);
+            btnUlozit.TabIndex = 2;
+            btnUlozit.Text = "Uložiť…";
+            tipNapoveda.SetToolTip(btnUlozit, "Uloží rozpis ako obrázok (PNG) alebo tabuľku pre Excel (CSV).");
+            btnUlozit.UseVisualStyleBackColor = false;
+            btnUlozit.Visible = false;
+            btnUlozit.Click += btnUlozit_Click;
+            //
+            // dlgUlozit – okno Windows na výber, kam a ako sa rozpis uloží
+            //
+            dlgUlozit.DefaultExt = "png";
+            dlgUlozit.FileName = "rozpis-sluzieb";
+            dlgUlozit.Filter = "Obrázok (*.png)|*.png|Tabuľka pre Excel (*.csv)|*.csv";
+            dlgUlozit.Title = "Uložiť rozpis";
             //
             // pnlObsah – sem sa vkladajú kroky
             //
@@ -759,6 +788,8 @@
         private System.Windows.Forms.Label lblKrok3;
 
         private System.Windows.Forms.Button btnDalej;
+        private System.Windows.Forms.Button btnUlozit;
+        private System.Windows.Forms.SaveFileDialog dlgUlozit;
         private System.Windows.Forms.Panel pnlObsah;
         private System.Windows.Forms.Panel pnlKrok1;
         private System.Windows.Forms.Label lblKrok1Nadpis;
