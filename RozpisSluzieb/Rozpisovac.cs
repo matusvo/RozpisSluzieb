@@ -13,6 +13,7 @@ namespace RozpisSluzieb
         public Dictionary<Osoba, double> Body { get; } = new Dictionary<Osoba, double>();
 
         // Koľko bodov by mal mať, keby sa práca delila presne rovnako medzi tých, čo sú k dispozícii (nechýbajú).
+        // Je v tom započítaný aj zostatok z minulého rozpisu (kto urobil navyše, má podiel menší).
         public Dictionary<Osoba, double> FerovyPodiel { get; } = new Dictionary<Osoba, double>();
 
         // Počet služieb, na ktoré nikto nezostal (všetci boli preč).
@@ -29,6 +30,7 @@ namespace RozpisSluzieb
         // a ktorý je najviac "dlžný" – teda doteraz urobil najmenej práce v porovnaní
         // s tým, koľko by mal (férový podiel). Férový podiel rastie len v dňoch, keď je
         // človek k dispozícii, takže kto bol na dovolenke, nemusí to potom dobiehať.
+        // Body z minulého rozpisu (Osoba.Zostatok) sa pripočítajú hneď na začiatku.
         //
         // Pri výbere platí poradie:
         //   1. kto má v ten deň menej služieb (aby jeden človek nerobil všetko naraz),
@@ -42,7 +44,8 @@ namespace RozpisSluzieb
             foreach (Osoba o in osoby)
             {
                 vysledok.Body[o] = 0;
-                vysledok.FerovyPodiel[o] = 0;
+                // Prenos z minulého rozpisu: kto má zostatok +3 (urobil navyše), má teraz o 3 body menej práce.
+                vysledok.FerovyPodiel[o] = -o.Zostatok;
             }
 
             // Koľkokrát kto robil ktorú úlohu – kľúč je dvojica (osoba, úloha).

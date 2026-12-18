@@ -25,7 +25,7 @@ Appka je sprievodca v 3 krokoch. V tmavom bočnom paneli vľavo sú kroky **Ľud
    klikni na jeho meno, označ dni v kalendári (alebo vyplň Od a Do) a klikni na „Označené dni bude … preč“.
 2. **Práce** – napíš prácu, posuvníkom nastav, aká je ťažká, zaškrtni dni a pridaj ju.
 3. **Rozpis** – rozpis sa vytvorí sám ako týždenný kalendár (šípkami ◀ ▶ sa prepínajú týždne).
-   Dole sú body každého (krúžok s iniciálou, pruh a počet bodov). Tlačidlo **Tlačiť** otvorí náhľad tlače, tlačidlo **Uložiť…** uloží rozpis ako obrázok (PNG, všetky týždne pod sebou) alebo tabuľku pre Excel (CSV).
+   Dole sú body každého (krúžok s iniciálou, pruh a počet bodov). Kliknutím na prácu v rozpise ju odfajkneš ako hotovú (vybledne a dostane zelenú fajku), ďalším kliknutím fajku zrušíš. Tlačidlo **Začať ďalší rozpis** rozpis uzavrie a body prenesie: kto urobil menej, ako mal, alebo neodfajkol svoje práce, dostane v ďalšom rozpise viac práce; kto urobil navyše, dostane menej. Ak nie je odfajknuté nič, berie sa, že sa všetko spravilo. Tlačidlo **Tlačiť** otvorí náhľad tlače, tlačidlo **Uložiť…** uloží rozpis ako obrázok (PNG, všetky týždne pod sebou) alebo tabuľku pre Excel (CSV).
 
 Kto už má ľudí aj práce, po spustení appky ide rovno na krok 3.
 
@@ -60,7 +60,7 @@ Projekt je **Windows Forms App (.NET Framework 4.8)**, C# 7.3, bez ďalších ba
 
 | Komponent | Kde a načo |
 |---|---|
-| `Panel` | Tmavý bočný panel s krokmi a tri panely krokov (vždy je viditeľný len jeden) |
+| `Panel` | Tmavý bočný panel s krokmi a tri panely krokov (vždy je viditeľný len jeden); kalendár týždňa reaguje na kliknutie myšou (`MouseClick`) – odfajknutie hotovej práce |
 | `Label` | Kroky v bočnom paneli (aktuálny modrý, hotový s fajkou, počet dokreslený v udalosti `Paint`) a nadpisy |
 | `Button` | Pridať, Odstrániť, Ďalej / Tlačiť, Každý deň / Po – Pi / Víkend, ◀ ▶ |
 | `ListBox` (vlastné kreslenie) | Zoznam ľudí s farebným krúžkom a počtom dní mimo domu (`DrawMode.OwnerDrawFixed`) |

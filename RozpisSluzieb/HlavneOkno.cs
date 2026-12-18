@@ -73,6 +73,7 @@ namespace RozpisSluzieb
             // Kalendár s novým vzhľadom Windows nevie zväčšiť písmo. Keď vznikne,
             // vypneme mu tento vzhľad (pozri VypniVzhladKalendara) – potom je veľký a čitateľný.
             calNepritomnost.HandleCreated += (s, e) => VypniVzhladKalendara();
+            tipNapoveda.SetToolTip(pnlTyzden, "Klikni na prácu, keď je hotová.");
 
             // Rozpis predvolene začína najbližším pondelkom (alebo dnes, ak je pondelok).
             int doPondelka = (7 - Dni.Index(DateTime.Today)) % 7;
@@ -794,7 +795,10 @@ namespace RozpisSluzieb
             }
             else
             {
-                lblFerovostNadpis.Text = "Body za celý rozpis";
+                // Ak sa prenášajú body z minula, povieme to – inak by čísla nesedeli s počtom prác.
+                lblFerovostNadpis.Text = data.Osoby.Any(o => o.Zostatok != 0)
+                    ? "Body za celý rozpis (započítané aj body z minulého rozpisu)"
+                    : "Body za celý rozpis";
                 lblFerovostNadpis.ForeColor = SivyText;
             }
         }
@@ -805,16 +809,119 @@ namespace RozpisSluzieb
             ((Control)sender).Invalidate();
         }
 
+        // Kde na obrazovke je ktorý rámček práce – podľa toho zistíme, na čo používateľ klikol.
+        private readonly List<(RectangleF Miesto, Pridelenie Prace)> ramcekyNaObrazovke = new List<(RectangleF, Pridelenie)>();
+
         private void pnlTyzden_Paint(object sender, PaintEventArgs e)
         {
             if (rozpis == null) return;
             DateTime zaciatok = data.RozpisOd.Value.AddDays(tyzden * 7);
-            KresliTyzden(e.Graphics, pnlTyzden.ClientRectangle, zaciatok);
+            ramcekyNaObrazovke.Clear();
+            KresliTyzden(e.Graphics, pnlTyzden.ClientRectangle, zaciatok, ramcekyNaObrazovke);
+        }
+
+        // ---------------------------------------------------------------
+        // Odfajknutie hotovej práce: klik na rámček práce ju označí ako hotovú, ďalší klik značku zruší.
+        // ---------------------------------------------------------------
+
+        // Je táto služba odfajknutá ako hotová?
+        private bool JeHotove(Pridelenie p)
+        {
+            return data.Hotove.Any(h => h.Datum == p.Datum && h.Uloha == p.Uloha.Nazov);
+        }
+
+        // Vráti službu, ktorej rámček je na danom mieste panela (alebo null, ak tam nič nie je).
+        private Pridelenie PraceNaMieste(Point bod)
+        {
+            foreach (var r in ramcekyNaObrazovke)
+            {
+                if (r.Miesto.Contains(bod)) return r.Prace;
+            }
+            return null;
+        }
+
+        private void pnlTyzden_MouseClick(object sender, MouseEventArgs e)
+        {
+            Pridelenie p = PraceNaMieste(e.Location);
+            if (p == null || p.Osoba == null) return; // klik vedľa alebo na prácu, ktorú nemá kto robiť
+
+            Hotovo zaznam = data.Hotove.FirstOrDefault(h => h.Datum == p.Datum && h.Uloha == p.Uloha.Nazov);
+            if (zaznam == null)
+            {
+                data.Hotove.Add(new Hotovo { Datum = p.Datum, Uloha = p.Uloha.Nazov });
+            }
+            else
+            {
+                data.Hotove.Remove(zaznam);
+            }
+            UlozData(); // rozpis sa tým nemení, len sa prekreslí
+            pnlTyzden.Invalidate();
+        }
+
+        // Nad rámčekom práce sa kurzor zmení na ruku – je vidieť, že sa naň dá kliknúť.
+        private void pnlTyzden_MouseMove(object sender, MouseEventArgs e)
+        {
+            Pridelenie p = PraceNaMieste(e.Location);
+            pnlTyzden.Cursor = p != null && p.Osoba != null ? Cursors.Hand : Cursors.Default;
+        }
+
+        // ---------------------------------------------------------------
+        // Ďalší rozpis: kto urobil menej (alebo neodfajkol svoje práce), dostane nabudúce viac.
+        // ---------------------------------------------------------------
+        private void btnDalsiRozpis_Click(object sender, EventArgs e)
+        {
+            if (rozpis == null) return;
+            DateTime koniec = data.RozpisOd.Value.AddDays(data.RozpisTyzdne * 7 - 1);
+            DateTime novyZaciatok = koniec.AddDays(1);
+
+            // Ak nikto nič neodfajkol, berieme, že sa všetko spravilo (rodina fajky nepoužíva).
+            bool pouzivajuFajky = rozpis.Pridelenia.Any(p => p.Osoba != null && JeHotove(p));
+
+            // Nový zostatok = koľko kto urobil navyše oproti férovému podielu.
+            // Neodfajknuté práce sa rátajú ako nespravené, teda ich body sa odpočítajú.
+            var novyZostatok = new Dictionary<Osoba, double>();
+            var text = new StringBuilder();
+            foreach (Osoba o in data.Osoby)
+            {
+                double nespravene = pouzivajuFajky
+                    ? rozpis.Pridelenia.Where(p => p.Osoba == o && !JeHotove(p)).Sum(p => p.Uloha.Narocnost)
+                    : 0;
+                double zostatok = Math.Round(rozpis.Body[o] - rozpis.FerovyPodiel[o] - nespravene);
+                novyZostatok[o] = zostatok;
+
+                string slovom = zostatok > 0 ? $"+{zostatok:0} b, nabudúce menej práce"
+                              : zostatok < 0 ? $"{zostatok:0} b, nabudúce viac práce"
+                              : "0 b, rovnako";
+                text.AppendLine($"{o.Meno}: {slovom}");
+            }
+
+            string uvod = $"Rozpis sa uzavrie a začne ďalší od {novyZaciatok:d. M. yyyy}.\n";
+            if (koniec >= DateTime.Today) uvod += $"Pozor: tento rozpis ešte neskončil (končí {koniec:d. M.}).\n";
+            uvod += pouzivajuFajky
+                ? "Neodfajknuté práce sa rátajú ako nespravené.\n"
+                : "Nič nie je odfajknuté, berie sa, že sa všetko spravilo.\n";
+
+            DialogResult odpoved = MessageBox.Show($"{uvod}\nDo ďalšieho rozpisu sa prenesie:\n{text}\nPokračovať?",
+                "Ďalší rozpis", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+            if (odpoved != DialogResult.Yes) return;
+
+            foreach (Osoba o in data.Osoby)
+            {
+                o.Zostatok = novyZostatok[o];
+            }
+            data.Hotove.RemoveAll(h => h.Datum < novyZaciatok); // staré fajky už netreba
+
+            // Posunutie začiatku vytvorí nový rozpis (udalosť nastavenieRozpisu_Zmenene).
+            dtpOd.Value = novyZaciatok;
+            VytvorRozpis();
+            ZobrazTyzden();
         }
 
         // Nakreslí jeden týždeň ako kalendár: 7 stĺpcov (Po – Ne), v každom farebné rámčeky prác.
         // Rovnaká metóda kreslí na obrazovku aj na papier pri tlači.
-        private void KresliTyzden(Graphics g, Rectangle plocha, DateTime zaciatok)
+        // Ak dostane zoznam ramcekyNaKlik, zapíše doň, kde je ktorý rámček (len pre obrazovku).
+        private void KresliTyzden(Graphics g, Rectangle plocha, DateTime zaciatok,
+                                  List<(RectangleF, Pridelenie)> ramcekyNaKlik = null)
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
             const int vyskaHlavicky = 44;
@@ -865,18 +972,42 @@ namespace RozpisSluzieb
 
                         var ramcek = new RectangleF(x + 5, y, sirkaDna - 10, vyskaRamceka);
                         Color farba = p.Osoba == null ? Color.FromArgb(254, 226, 226) : Color.FromArgb(p.Osoba.Farba);
+                        bool hotove = p.Osoba != null && JeHotove(p);
                         using (var cesta = ZaoblenyObdlznik(ramcek, 6))
                         using (var stetec = new SolidBrush(farba))
                         {
                             g.FillPath(stetec, cesta);
+                            if (hotove)
+                            {
+                                // Hotová práca je vybledlá – cez farbu dáme polopriehľadnú bielu.
+                                using (var biela = new SolidBrush(Color.FromArgb(160, 255, 255, 255)))
+                                {
+                                    g.FillPath(biela, cesta);
+                                }
+                            }
+                        }
+                        ramcekyNaKlik?.Add((ramcek, p));
+
+                        // Hotová práca má vpravo zelený krúžok s fajkou.
+                        float miestoNaFajku = 0;
+                        if (hotove)
+                        {
+                            const float priemer = 20;
+                            var kruzok = new RectangleF(ramcek.Right - priemer - 6, ramcek.Y + (ramcek.Height - priemer) / 2, priemer, priemer);
+                            using (var zelena = new SolidBrush(Zelena))
+                            {
+                                g.FillEllipse(zelena, kruzok);
+                            }
+                            Pis(g, "✓", tucne, kruzok, Color.White, StringAlignment.Center, StringAlignment.Center);
+                            miestoNaFajku = priemer + 6;
                         }
 
                         // Hore názov práce, pod ním meno (alebo "nikto nie je" načerveno).
-                        var horna = new RectangleF(ramcek.X + 6, ramcek.Y + 2, ramcek.Width - 10, ramcek.Height / 2);
-                        var dolna = new RectangleF(ramcek.X + 6, ramcek.Y + ramcek.Height / 2 - 1, ramcek.Width - 10, ramcek.Height / 2);
-                        Pis(g, uloha.Nazov, male, horna, Color.FromArgb(55, 65, 81), StringAlignment.Near, StringAlignment.Far);
+                        var horna = new RectangleF(ramcek.X + 6, ramcek.Y + 2, ramcek.Width - 10 - miestoNaFajku, ramcek.Height / 2);
+                        var dolna = new RectangleF(ramcek.X + 6, ramcek.Y + ramcek.Height / 2 - 1, ramcek.Width - 10 - miestoNaFajku, ramcek.Height / 2);
+                        Pis(g, uloha.Nazov, male, horna, hotove ? SivyText : Color.FromArgb(55, 65, 81), StringAlignment.Near, StringAlignment.Far);
                         Pis(g, p.Osoba == null ? "nikto nie je" : p.Osoba.Meno, tucne, dolna,
-                            p.Osoba == null ? Cervena : TmavyText, StringAlignment.Near, StringAlignment.Near);
+                            p.Osoba == null ? Cervena : hotove ? SivyText : TmavyText, StringAlignment.Near, StringAlignment.Near);
 
                         y += vyskaRamceka + 6;
                     }
@@ -1037,7 +1168,7 @@ namespace RozpisSluzieb
         private void UlozTabulku(string cesta)
         {
             var text = new StringBuilder();
-            text.AppendLine("Dátum;Deň;Práca;Body;Kto");
+            text.AppendLine("Dátum;Deň;Práca;Body;Kto;Hotové");
             foreach (Pridelenie p in rozpis.Pridelenia.OrderBy(x => x.Datum).ThenBy(x => data.Ulohy.IndexOf(x.Uloha)))
             {
                 text.AppendLine(string.Join(";",
@@ -1045,7 +1176,8 @@ namespace RozpisSluzieb
                     Dni.Nazvy[Dni.Index(p.Datum)],
                     BunkaCsv(p.Uloha.Nazov),
                     p.Uloha.Narocnost,
-                    BunkaCsv(p.Osoba == null ? "nikto nie je" : p.Osoba.Meno)));
+                    BunkaCsv(p.Osoba == null ? "nikto nie je" : p.Osoba.Meno),
+                    p.Osoba != null && JeHotove(p) ? "áno" : ""));
             }
             File.WriteAllText(cesta, text.ToString(), new UTF8Encoding(true));
         }

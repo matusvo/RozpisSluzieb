@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Xml.Serialization;
@@ -38,6 +38,7 @@ namespace RozpisSluzieb
             if (udaje.Ulohy == null) udaje.Ulohy = new List<Uloha>();
             if (udaje.PouziteMena == null) udaje.PouziteMena = new List<string>();
             if (udaje.PouziteUlohy == null) udaje.PouziteUlohy = new List<Uloha>();
+            if (udaje.Hotove == null) udaje.Hotove = new List<Hotovo>();
             foreach (Osoba o in udaje.Osoby)
             {
                 if (o.Nepritomnosti == null) o.Nepritomnosti = new List<Nepritomnost>();

@@ -36,6 +36,10 @@ namespace RozpisSluzieb
 
         public List<Nepritomnost> Nepritomnosti { get; set; } = new List<Nepritomnost>();
 
+        // Body prenesené z minulého rozpisu: kladné = urobil navyše (dostane menej),
+        // záporné = urobil menej alebo nespravil, čo mal (dostane viac).
+        public double Zostatok { get; set; }
+
         // Je osoba v daný deň k dispozícii (nechýba)?
         public bool JePritomna(DateTime den)
         {
@@ -65,6 +69,14 @@ namespace RozpisSluzieb
         public Osoba Osoba { get; set; }   // null = v ten deň nie je k dispozícii nikto
     }
 
+    // Odfajknutá (hotová) práca v rozpise: ktorá práca a v ktorý deň.
+    // Ukladáme názov práce, lebo rozpis sa po každej zmene vytvára nanovo.
+    public class Hotovo
+    {
+        public DateTime Datum { get; set; }
+        public string Uloha { get; set; } = "";
+    }
+
     // Všetky údaje, ktoré sa ukladajú do súboru.
     public class Udaje
     {
@@ -80,6 +92,9 @@ namespace RozpisSluzieb
         // Algoritmus je vždy rovnaký, takže z rovnakých údajov vyjde rovnaký rozpis.
         public DateTime? RozpisOd { get; set; }
         public int RozpisTyzdne { get; set; } = 2;
+
+        // Práce, ktoré niekto v rozpise odfajkol ako hotové.
+        public List<Hotovo> Hotove { get; set; } = new List<Hotovo>();
     }
 
     // Pomocné veci pre dni v týždni.

@@ -33,6 +33,7 @@
             lblKrok3 = new System.Windows.Forms.Label();
             btnDalej = new System.Windows.Forms.Button();
             btnUlozit = new System.Windows.Forms.Button();
+            btnDalsiRozpis = new System.Windows.Forms.Button();
             dlgUlozit = new System.Windows.Forms.SaveFileDialog();
             pnlObsah = new System.Windows.Forms.Panel();
             pnlKrok1 = new System.Windows.Forms.Panel();
@@ -620,6 +621,7 @@
             pnlKrok3.Controls.Add(pnlTyzden);
             pnlKrok3.Controls.Add(lblFerovostNadpis);
             pnlKrok3.Controls.Add(pnlFerovost);
+            pnlKrok3.Controls.Add(btnDalsiRozpis);
             pnlKrok3.Dock = System.Windows.Forms.DockStyle.Fill;
             pnlKrok3.Name = "pnlKrok3";
             pnlKrok3.Size = new System.Drawing.Size(960, 488);
@@ -704,6 +706,19 @@
             pnlTyzden.Size = new System.Drawing.Size(950, 316);
             pnlTyzden.TabIndex = 4;
             pnlTyzden.Paint += pnlTyzden_Paint;
+            pnlTyzden.MouseClick += pnlTyzden_MouseClick;
+            pnlTyzden.MouseMove += pnlTyzden_MouseMove;
+            //
+            // btnDalsiRozpis – uzavrie rozpis a body prenesie do ďalšieho
+            //
+            btnDalsiRozpis.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
+            btnDalsiRozpis.Location = new System.Drawing.Point(770, 366);
+            btnDalsiRozpis.Name = "btnDalsiRozpis";
+            btnDalsiRozpis.Size = new System.Drawing.Size(180, 32);
+            btnDalsiRozpis.TabIndex = 9;
+            btnDalsiRozpis.Text = "Začať ďalší rozpis →";
+            btnDalsiRozpis.UseVisualStyleBackColor = true;
+            btnDalsiRozpis.Click += btnDalsiRozpis_Click;
             pnlTyzden.Resize += panel_Resize;
             //
             // lblFerovostNadpis
@@ -789,6 +804,7 @@
 
         private System.Windows.Forms.Button btnDalej;
         private System.Windows.Forms.Button btnUlozit;
+        private System.Windows.Forms.Button btnDalsiRozpis;
         private System.Windows.Forms.SaveFileDialog dlgUlozit;
         private System.Windows.Forms.Panel pnlObsah;
         private System.Windows.Forms.Panel pnlKrok1;
